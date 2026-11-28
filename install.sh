@@ -5,9 +5,13 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$ROOT/lib/common.sh"
 usage() {
     echo 'Usage: ./install.sh [--profile NAME] PACKAGE...'
-    echo 'Packages: docker, docker-compose, lazydocker, lazygit, btop'
+    echo 'Interactive help: ./install.sh help (or info)'
 }
 if (($# == 0)); then usage >&2; exit 2; fi
+if [[ $1 == help || $1 == info ]]; then
+    (($# == 1)) || { echo 'Help accepts no arguments.' >&2; exit 2; }
+    exec bash "$ROOT/lib/menu.sh"
+fi
 requested=()
 while (($#)); do
     case $1 in
@@ -18,7 +22,13 @@ while (($#)); do
             fi
             while IFS= read -r line || [[ -n $line ]]; do
                 line=${line%%#*}; line=${line//[[:space:]]/}
-                [[ -z $line ]] || requested+=("$line")
+                if [[ $line == @catalog ]]; then
+                    while IFS=$'\t' read -r name _; do
+                        [[ -z $name ]] || requested+=("$name")
+                    done < "$ROOT/catalog/terminal-tools.tsv"
+                elif [[ -n $line ]]; then
+                    requested+=("$line")
+                fi
             done < "$ROOT/profiles/$2.txt"
             shift 2 ;;
         --*) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -27,7 +37,7 @@ while (($#)); do
 done
 ((${#requested[@]})) || { echo 'No packages requested.' >&2; exit 2; }
 for package in "${requested[@]}"; do
-    if [[ ! $package =~ ^[a-z0-9-]+$ || ! -f $ROOT/packages/$package.sh ]]; then
+    if [[ ! $package =~ ^[a-z0-9-]+$ || ! -f $ROOT/packages/$package.sh ]] || ! catalog_has "$package"; then
         echo "Unknown package: $package" >&2; exit 2
     fi
 done

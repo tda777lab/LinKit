@@ -1,5 +1,1 @@
-docker
-docker-compose
-lazydocker
-lazygit
-btop
+@catalog

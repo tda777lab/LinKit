@@ -9,6 +9,13 @@ status() {
 }
 error() { printf 'Error: %s\n' "$*" >&2; }
 require() { command -v "$1" >/dev/null 2>&1 || { error "Required command not found: $1"; return 1; }; }
+catalog_has() {
+    local name
+    while IFS=$'\t' read -r name _; do
+        [[ $name == "$1" ]] && return 0
+    done < "$ROOT/catalog/terminal-tools.tsv"
+    return 1
+}
 init_system() {
     [[ $(uname -s) == Linux ]] || { error 'Only Linux is supported.'; return 1; }
     [[ -r /etc/os-release ]] || { error 'Cannot read /etc/os-release.'; return 1; }
@@ -55,5 +62,41 @@ install_release_binary() {
         download_checked "https://github.com/$repo/releases/download/v$version/$name" "https://github.com/$repo/releases/download/v$version/checksums.txt" "$name" "$dir"
         tar -xzf "$dir/$name" -C "$dir" "$binary"
         as_root install -m 0755 "$dir/$binary" "/usr/local/bin/$binary"
+    )
+}
+install_verified_release() {
+    local url=$1 hash=$2 member=$3 binary=$4 extra=${5:-} dir archive
+    require curl; require sha256sum; require tar; require mktemp; require install
+    case $url in
+        *.zip) if ! command -v unzip >/dev/null 2>&1; then install_system_package unzip; fi ;;
+        *.tar.xz) if ! command -v xz >/dev/null 2>&1; then
+            if [[ $OS == amzn ]]; then install_system_package xz; else install_system_package xz-utils; fi
+        fi ;;
+    esac
+    dir=$(mktemp -d)
+    archive=$dir/archive
+    (
+        trap 'rm -rf -- "$dir"' EXIT
+        set -e
+        curl -fsSL --retry 3 "$url" -o "$archive"
+        printf '%s  %s\n' "$hash" "$archive" | sha256sum -c -
+        case $url in
+            *.zip) unzip -q "$archive" -d "$dir" ;;
+            *.tar.xz) tar -xJf "$archive" -C "$dir" ;;
+            *.tar.gz|*.tgz) tar -xzf "$archive" -C "$dir" ;;
+            *) mv "$archive" "$dir/$member" ;;
+        esac
+        if [[ $extra == helix ]]; then
+            as_root install -d -m 0755 /usr/local/lib/helix/runtime
+            as_root cp -R "$dir/${member%/*}/runtime/." /usr/local/lib/helix/runtime/
+            as_root install -m 0755 "$dir/$member" /usr/local/lib/helix/hx
+            # Variables are evaluated later by the installed launcher.
+            # shellcheck disable=SC2016
+            printf '#!/bin/sh\nexport HELIX_RUNTIME="${HELIX_RUNTIME:-/usr/local/lib/helix/runtime}"\nexec /usr/local/lib/helix/hx "$@"\n' > "$dir/hx"
+            as_root install -m 0755 "$dir/hx" /usr/local/bin/hx
+        else
+            as_root install -m 0755 "$dir/$member" "/usr/local/bin/$binary"
+            if [[ $extra == yazi ]]; then as_root install -m 0755 "$dir/${member%/*}/ya" /usr/local/bin/ya; fi
+        fi
     )
 }
