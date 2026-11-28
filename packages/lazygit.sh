@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-is_installed() { command -v lazygit >/dev/null 2>&1; }
+is_installed() { command -v lazygit >/dev/null 2>&1 && command -v git >/dev/null 2>&1; }
 install_package() {
-    require git
+    if ! command -v git >/dev/null 2>&1; then install_system_package git; fi
+    if command -v lazygit >/dev/null 2>&1; then return 0; fi
     # ARCH is set by init_system in the entry point.
     # shellcheck disable=SC2153
     local arch=$ARCH

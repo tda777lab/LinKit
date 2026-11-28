@@ -1,0 +1,29 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+      - name: Build release archive and checksum
+        run: |
+          git archive --format=tar.gz HEAD -- . ":(exclude)*.tar.gz" ":(exclude)*.tar.gz.sha256" ":(exclude)*.tgz" ":(exclude)*.tar" ":(exclude)*.zip" > linkit.tar.gz
+          sha256sum linkit.tar.gz > linkit.tar.gz.sha256
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          args=()
+          [[ "$RELEASE_TAG" != *-* ]] || args+=(--prerelease)
+          gh release create "$RELEASE_TAG" linkit.tar.gz linkit.tar.gz.sha256 bootstrap.sh --generate-notes "${args[@]}"

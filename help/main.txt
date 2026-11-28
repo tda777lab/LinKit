@@ -1,0 +1,7 @@
+Linkit — interactive help
+
+  1. Terminal Tools       Browse tools and installation commands
+  2. Port Forwarding      SSH and AWS SSM tunnels
+  3. Web Administration   Adminer and PostgreSQL
+
+Press Enter from any section to return here.

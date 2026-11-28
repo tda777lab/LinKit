@@ -1,0 +1,11 @@
+Web Administration
+==================
+Open http://127.0.0.1:8080 and choose PostgreSQL on the login form.
+
+To join an existing Docker network containing PostgreSQL:
+  export LINKIT_ADMINER_NETWORK=my-postgres-network
+  lk adminer
+
+Enter the PostgreSQL container/service name as the server in Adminer. The
+network must already exist; Linkit also connects an existing container to it.
+Adminer listens on localhost only; use an SSH tunnel for remote access.

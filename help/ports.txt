@@ -1,0 +1,16 @@
+Port Forwarding
+===============
+Local: make a remote service available at localhost:15432 on your computer:
+  ssh -N -L 127.0.0.1:15432:db.internal:5432 user@server
+
+Remote: expose a local service at localhost:18080 on the SSH server:
+  ssh -N -R 127.0.0.1:18080:localhost:8080 user@server
+
+AWS SSM: forward through a managed instance to a remote database:
+  aws ssm start-session --target INSTANCE_ID \
+    --document-name AWS-StartPortForwardingSessionToRemoteHost \
+    --parameters '{"host":["db.internal"],"portNumber":["5432"],"localPortNumber":["15432"]}'
+
+SSM requires AWS CLI, the Session Manager plugin, permissions, a managed
+instance with a current SSM Agent, and connectivity to the remote host.
+Stop a tunnel with Ctrl+C. Replace example hosts, ports and instance ID.
