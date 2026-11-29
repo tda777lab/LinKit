@@ -22,7 +22,7 @@ install_package() {
     elif [[ $state != true ]]; then
         local args=(run -d --name linkit-adminer --restart unless-stopped -p 127.0.0.1:8080:8080)
         [[ -z $network ]] || args+=(--network "$network")
-        docker_cmd "${args[@]}" adminer:5 >/dev/null
+        docker_cmd "${args[@]}" adminer:latest >/dev/null
     fi
     if [[ -n $network ]] && ! network_connected "$network"; then
         docker_cmd network connect "$network" linkit-adminer

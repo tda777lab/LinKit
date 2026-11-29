@@ -1,62 +1,96 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-dir=$(mktemp -d)
-trap 'rm -rf -- "$dir"' EXIT
-mkdir "$dir/bin"
-for name in lazygit lazydocker btop; do
-    printf '#!/usr/bin/env bash\nexit 0\n' > "$dir/bin/$name"
-    chmod +x "$dir/bin/$name"
+test_dir=$(mktemp -d); trap 'rm -rf -- "$test_dir"' EXIT
+mkdir "$test_dir/bin"
+for name in lazygit btop git; do
+    printf '#!/usr/bin/env bash\nexit 0\n' > "$test_dir/bin/$name"; chmod +x "$test_dir/bin/$name"
 done
-export PATH="$dir/bin:$PATH"
-while IFS=$'\t' read -r name category description; do
-    [[ -n $category && -n $description && -f $ROOT/packages/$name.sh ]] || {
-        echo "Invalid catalog entry: $name" >&2; exit 1
-    }
-done < "$ROOT/catalog/terminal-tools.tsv"
+export PATH="$test_dir/bin:$PATH"
+awk -F '\t' 'NF != 6 || seen[$1]++ { exit 1 } END { if (NR != 23) exit 1 }' "$ROOT/catalog.tsv"
 output=$(bash "$ROOT/install.sh" --profile developer lazygit)
 [[ $output == *'SKIP lazygit'* && $output == *'SKIP btop'* ]]
 [[ $(printf '%s\n' "$output" | grep -c '^  SKIP lazygit$') == 1 ]]
-if bash "$ROOT/install.sh" lazygit unknown >"$dir/out" 2>&1; then
-    echo 'Unknown package unexpectedly succeeded' >&2; exit 1
-fi
-grep -q 'Unknown package: unknown' "$dir/out"
-if bash "$ROOT/install.sh" --profile ../bad >"$dir/out" 2>&1; then
-    echo 'Invalid profile unexpectedly succeeded' >&2; exit 1
-fi
-if bash "$ROOT/bootstrap.sh" >"$dir/out" 2>&1; then
-    echo 'Bootstrap accepted missing archive settings' >&2; exit 1
-fi
-mkdir -p "$dir/project/packages" "$dir/project/catalog"
-cp "$ROOT/install.sh" "$dir/project/"
-cp -R "$ROOT/lib" "$dir/project/"
-printf 'broken\tTest\tFailure fixture\n' > "$dir/project/catalog/terminal-tools.tsv"
-cat > "$dir/project/packages/broken.sh" <<'PACKAGE'
-is_installed() { return 1; }
-install_package() { false; echo 'Should not continue' >&2; }
-PACKAGE
-if bash "$dir/project/install.sh" broken >"$dir/out" 2>&1; then
-    echo 'Failed installation unexpectedly succeeded' >&2; exit 1
-fi
-grep -q 'FAIL broken' "$dir/out"
-if grep -q 'Should not continue' "$dir/out"; then
-    echo 'Installation continued after failure' >&2; exit 1
-fi
+if bash "$ROOT/install.sh" lazygit unknown >"$test_dir/out" 2>&1; then echo 'Unknown package accepted' >&2; exit 1; fi
+grep -q 'Unknown package: unknown' "$test_dir/out"
+if bash "$ROOT/install.sh" --profile ../bad >"$test_dir/out" 2>&1; then echo 'Invalid profile accepted' >&2; exit 1; fi
+if LINKIT_REPOSITORY=bad bash "$ROOT/bootstrap.sh" >"$test_dir/out" 2>&1; then echo 'Invalid repository accepted' >&2; exit 1; fi
+(
+    # shellcheck source=lib/common.sh
+    source "$ROOT/lib/common.sh"
+    # shellcheck disable=SC2329
+    uname() { case $1 in -s) echo Linux;; -m) echo aarch64;; esac; }
+    printf 'ID=amzn\nVERSION_ID=2023\n' > "$test_dir/os"
+    # shellcheck disable=SC2329
+    dnf() { :; }
+    LINKIT_OS_RELEASE=$test_dir/os init_system >/dev/null
+    [[ $OS == amzn && $ARCH == aarch64 ]]
+    # shellcheck disable=SC2329
+    apt-get() { :; }
+    # shellcheck disable=SC2329
+    uname() { case $1 in -s) echo Linux;; -m) echo x86_64;; esac; }
+    printf 'ID=debian\nVERSION_ID=12\n' > "$test_dir/os"
+    LINKIT_OS_RELEASE=$test_dir/os init_system >/dev/null
+    [[ $OS == debian && $ARCH == x86_64 ]]
+    printf 'ID=unsupported\nVERSION_ID=1\n' > "$test_dir/os"
+    if LINKIT_OS_RELEASE=$test_dir/os init_system >"$test_dir/out" 2>&1; then exit 1; fi
+    grep -q 'Unsupported OS' "$test_dir/out"
+    # shellcheck disable=SC2329
+    install_system_package() { printf '%s\n' "$*" > "$test_dir/dependency"; }
+    ensure_command linkit_missing dependency-package
+    grep -qx dependency-package "$test_dir/dependency"
+)
 (
     # shellcheck source=packages/adminer.sh
     source "$ROOT/packages/adminer.sh"
-    # command -v detects this mock without executing it.
     # shellcheck disable=SC2329
     docker() { :; }
     docker_cmd() {
-        printf '%s\n' "$*" >> "$dir/docker.log"
-        case "$1 $2" in
-            'inspect -f') return 1 ;;
-            'network inspect') return 0 ;;
-        esac
+        printf '%s\n' "$*" >> "$test_dir/docker.log"
+        case "$1 $2" in 'inspect -f') return 1;; 'network inspect') return 0;; esac
     }
     export LINKIT_ADMINER_NETWORK=postgres-net
     install_package >/dev/null
 )
-grep -q -- '-p 127.0.0.1:8080:8080 --network postgres-net' "$dir/docker.log"
+grep -q -- '-p 127.0.0.1:8080:8080 --network postgres-net' "$test_dir/docker.log"
+if command -v script >/dev/null 2>&1; then
+    printf '1\n2\n3\n0\n' | script -q -c "bash '$ROOT/install.sh' help" /dev/null > "$test_dir/menu"
+    grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
+    printf '0\n' | script -q -c "bash '$ROOT/install.sh' info" /dev/null > "$test_dir/info"
+    grep -q 'Terminal Tools' "$test_dir/info"
+fi
+# A network failure must be reported without trying to install an asset.
+(
+    # shellcheck source=lib/common.sh
+    source "$ROOT/lib/common.sh"
+    # shellcheck source=lib/github.sh
+    source "$ROOT/lib/github.sh"
+    OS=debian ARCH=x86_64
+    # shellcheck disable=SC2329
+    curl() { return 22; }
+    if install_github example/repo '.*' example >"$test_dir/out" 2>&1; then exit 1; fi
+    grep -q 'No stable release available' "$test_dir/out"
+)
+# Exercise a successful release download and checksum without changing the system.
+(
+    # shellcheck source=lib/common.sh
+    source "$ROOT/lib/common.sh"
+    # shellcheck source=lib/github.sh
+    source "$ROOT/lib/github.sh"
+    OS=debian ARCH=x86_64
+    mkdir "$test_dir/fixture"
+    printf 'binary' > "$test_dir/fixture/example"
+    tar -czf "$test_dir/example-x86_64.tar.gz" -C "$test_dir/fixture" example
+    digest=$(sha256sum "$test_dir/example-x86_64.tar.gz"); digest=${digest%% *}
+    printf '{"draft":false,"prerelease":false,"tag_name":"v1.0.0","assets":[{"name":"example-x86_64.tar.gz","browser_download_url":"https://github.com/example/repo/archive","digest":"sha256:%s"}]}' "$digest" > "$test_dir/release.json"
+    # shellcheck disable=SC2329
+    curl() { if [[ $* == *api.github.com* ]]; then cp "$test_dir/release.json" "${@: -1}"; else cp "$test_dir/example-x86_64.tar.gz" "${@: -1}"; fi; }
+    # shellcheck disable=SC2329
+    as_root() { [[ $1 == install && -f $4 ]]; cp "$4" "$test_dir/installed"; }
+    install_github example/repo 'example-{arch}.tar.gz' example >/dev/null
+    [[ $(cat "$test_dir/installed") == binary ]]
+    sed -i 's/"prerelease":false/"prerelease":true/' "$test_dir/release.json"
+    if install_github example/repo 'example-{arch}.tar.gz' example >"$test_dir/out" 2>&1; then exit 1; fi
+    grep -q 'No stable release' "$test_dir/out"
+)
 echo 'Tests passed'

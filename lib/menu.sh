@@ -15,17 +15,17 @@ while :; do
         tools)
             cat "$ROOT/help/tools.txt" >&3
             previous=''
-            while IFS=$'\t' read -r name category description; do
+            while IFS=$'\t' read -r name category description _; do
                 [[ $category == 'Web administration' ]] && continue
                 if [[ $category != "$previous" ]]; then printf '\n%s\n' "$category" >&3; previous=$category; fi
                 printf '  lk %-18s %s\n' "$name" "$description" >&3
-            done < "$ROOT/catalog/terminal-tools.tsv" ;;
+            done < "$ROOT/catalog.tsv" ;;
         ports) cat "$ROOT/help/ports.txt" >&3 ;;
         web)
             cat "$ROOT/help/web.txt" >&3
-            while IFS=$'\t' read -r name category description; do
+            while IFS=$'\t' read -r name category description _; do
                 [[ $category != 'Web administration' ]] || printf '  lk %-18s %s\n' "$name" "$description" >&3
-            done < "$ROOT/catalog/terminal-tools.tsv" ;;
+            done < "$ROOT/catalog.tsv" ;;
     esac
     prompt
     IFS= read -r choice <&3 || break

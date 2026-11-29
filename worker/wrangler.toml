@@ -4,6 +4,3 @@ compatibility_date = "2026-11-28"
 
 [vars]
 GITHUB_REPOSITORY = "tda777lab/LinKit"
-# Set both values to the published tag and linkit.tar.gz SHA-256 before deployment.
-RELEASE_VERSION = ""
-RELEASE_SHA256 = ""
