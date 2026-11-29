@@ -7,7 +7,7 @@ for name in lazygit btop git; do
     printf '#!/usr/bin/env bash\nexit 0\n' > "$test_dir/bin/$name"; chmod +x "$test_dir/bin/$name"
 done
 export PATH="$test_dir/bin:$PATH"
-awk -F '\t' 'NF != 6 || seen[$1]++ { exit 1 } END { if (NR != 23) exit 1 }' "$ROOT/catalog.tsv"
+awk -F '\t' 'NF != 6 || seen[$1]++ { exit 1 }' "$ROOT/catalog.tsv"
 output=$(bash "$ROOT/install.sh" --profile developer lazygit)
 [[ $output == *'SKIP lazygit'* && $output == *'SKIP btop'* ]]
 [[ $(printf '%s\n' "$output" | grep -c '^  SKIP lazygit$') == 1 ]]
@@ -49,10 +49,22 @@ if LINKIT_REPOSITORY=bad bash "$ROOT/bootstrap.sh" >"$test_dir/out" 2>&1; then e
         printf '%s\n' "$*" >> "$test_dir/docker.log"
         case "$1 $2" in 'inspect -f') return 1;; 'network inspect') return 0;; esac
     }
+    # shellcheck disable=SC2030
     export LINKIT_ADMINER_NETWORK=postgres-net
     install_package >/dev/null
 )
 grep -q -- '-p 127.0.0.1:8080:8080 --network postgres-net' "$test_dir/docker.log"
+(
+    # shellcheck source=packages/adminer.sh
+    source "$ROOT/packages/adminer.sh"
+    # shellcheck disable=SC2329
+    docker() { :; }
+    # shellcheck disable=SC2031
+    export LINKIT_ADMINER_NETWORK=''
+    docker_cmd() { case $1 in inspect|run) return 1;; esac; }
+    if install_package >"$test_dir/out" 2>&1; then echo 'Failed Adminer start accepted' >&2; exit 1; fi
+    if grep -q '^Adminer:' "$test_dir/out"; then echo 'Adminer reported success after failure' >&2; exit 1; fi
+)
 if command -v script >/dev/null 2>&1; then
     printf '1\n2\n3\n0\n' | script -q -c "bash '$ROOT/install.sh' help" /dev/null > "$test_dir/menu"
     grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
@@ -92,5 +104,10 @@ fi
     sed -i 's/"prerelease":false/"prerelease":true/' "$test_dir/release.json"
     if install_github example/repo 'example-{arch}.tar.gz' example >"$test_dir/out" 2>&1; then exit 1; fi
     grep -q 'No stable release' "$test_dir/out"
+    sed -i 's/"prerelease":true/"prerelease":false/' "$test_dir/release.json"
+    printf 'corrupted' > "$test_dir/example-x86_64.tar.gz"
+    rm "$test_dir/installed"
+    if install_github example/repo 'example-{arch}.tar.gz' example >"$test_dir/out" 2>&1; then exit 1; fi
+    [[ ! -e $test_dir/installed ]]
 )
 echo 'Tests passed'

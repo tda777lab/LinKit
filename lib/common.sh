@@ -5,7 +5,7 @@ init_system() {
     [[ $(uname -s) == Linux ]] || { error 'Only Linux is supported.'; return 1; }
     [[ -r ${LINKIT_OS_RELEASE:-/etc/os-release} ]] || { error 'Cannot read os-release.'; return 1; }
     # shellcheck source=/dev/null
-    source "${LINKIT_OS_RELEASE:-/etc/os-release}"
+    source "${LINKIT_OS_RELEASE:-/etc/os-release}" || return 1
     case ${ID:-}:${VERSION_ID:-} in
         ubuntu:*|debian:*) OS=$ID; require apt-get || return 1 ;;
         amzn:2023) OS=amzn; require dnf || return 1 ;;

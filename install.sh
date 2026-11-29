@@ -43,8 +43,8 @@ for package in "${requested[@]}"; do
     IFS=$'\t' read -r name category description system_package repo pattern < <(awk -F '\t' -v n="$package" '$1 == n {print; exit}' "$ROOT/catalog.tsv")
     if [[ -f $ROOT/packages/$package.sh ]]; then
         # shellcheck disable=SC1090
-        if ( source "$ROOT/packages/$package.sh"; is_installed ); then result=skip
-        elif ( set -e; source "$ROOT/packages/$package.sh"; install_package; is_installed ); then result=ok
+        if ( source "$ROOT/packages/$package.sh" && is_installed ); then result=skip
+        elif ( source "$ROOT/packages/$package.sh" && install_package && is_installed ); then result=ok
         else result=fail; fi
     else
         installed=0
@@ -52,10 +52,9 @@ for package in "${requested[@]}"; do
         if [[ $package == lazygit ]] && ! command -v git >/dev/null 2>&1; then installed=0; fi
         if ((installed)); then result=skip
         elif (
-            set -e
-            if [[ $package == lazygit ]]; then ensure_command git; command -v lazygit >/dev/null 2>&1 && exit 0; fi
-            if package_available "$system_package"; then install_system_package "$system_package"
-            elif [[ $repo != - ]]; then install_github "$repo" "$pattern" "$package"
+            if [[ $package == lazygit ]]; then ensure_command git || exit 1; command -v lazygit >/dev/null 2>&1 && exit 0; fi
+            if package_available "$system_package"; then install_system_package "$system_package" || exit 1
+            elif [[ $repo != - ]]; then install_github "$repo" "$pattern" "$package" || exit 1
             else error "Package $package is unavailable in system repositories."; exit 1; fi
             if ! command -v "$package" >/dev/null 2>&1 && ! { [[ $package == bat ]] && command -v batcat >/dev/null 2>&1; }; then
                 error "Executable for $package was not found after installation."; exit 1

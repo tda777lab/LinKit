@@ -1,4 +1,4 @@
-```javascript
+```bash
 lk() { curl -fsSL "https://linkit.vesialou-doc.workers.dev/$1" | bash; }
 ```
 
