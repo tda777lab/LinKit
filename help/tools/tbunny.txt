@@ -1,0 +1,8 @@
+tbunny
+tbunny — открыть список кластеров RabbitMQ.
+a — добавить подключение: выберите Direct и укажите адрес Management API,
+например http://localhost:15672, и существующие имя пользователя и пароль.
+Shift+Q — очереди; Shift+E — обменники; Shift+L — список кластеров.
+? — подсказки; Esc — назад; Ctrl+C — выйти.
+
+Документация: https://github.com/anadale/tbunny

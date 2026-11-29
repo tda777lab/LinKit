@@ -74,7 +74,14 @@ for package in "${requested[@]}"; do
     fi
     case $result in
         skip) printf '[SKIP] %s is already installed\n' "$package"; results+=("SKIP $package") ;;
-        ok) printf '[OK] %s installed\n' "$package"; results+=("OK   $package") ;;
+        ok)
+            printf '[OK] %s installed\n' "$package"; results+=("OK   $package")
+            if [[ $package == lazydocker ]] && ! [[ -S /var/run/docker.sock && -r /var/run/docker.sock && -w /var/run/docker.sock ]]; then
+                if [[ -t 1 && -z ${NO_COLOR:-} ]]; then printf '\033[31m'; fi
+                printf '[WARNING] LazyDocker will not work until you reconnect to the terminal.'
+                if [[ -t 1 && -z ${NO_COLOR:-} ]]; then printf '\033[0m'; fi
+                printf '\n'
+            fi ;;
         fail) printf '[FAIL] %s installation failed\n' "$package" >&2; results+=("FAIL $package"); failed=1 ;;
     esac
 done

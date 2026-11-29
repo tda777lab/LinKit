@@ -1,0 +1,11 @@
+lazyredis
+lazyredis — подключиться к первому профилю; lazyredis --profile Local — выбрать профиль Local.
+Профили задаются в ~/.config/lazyredis/lazyredis.toml, например:
+  [[connections]]
+  name = "Local"
+  url = "redis://127.0.0.1:6379"
+  db = 0
+p — список профилей; j/k или стрелки — выбор ключа; Enter — открыть.
+Tab/Shift+Tab — переключить панель; / — поиск; q — выйти.
+
+Документация: https://github.com/mazdak/lazyredis

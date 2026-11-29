@@ -45,6 +45,10 @@ install_github() (
     esac
     member=$(find "$dir/extracted" -type f -name "$binary" -print -quit) || return 1
     [[ -n $member ]] || { error "Binary $binary missing from $name"; return 1; }
+    if [[ $binary == lazyredis ]]; then
+        chmod +x "$member" || return 1
+        "$member" --version >/dev/null || { error 'lazyredis cannot run on this system; check its required libraries.'; return 1; }
+    fi
     if [[ $binary == hx ]]; then
         [[ -d ${member%/*}/runtime ]] || { error 'Helix runtime missing.'; return 1; }
         as_root install -d -m 0755 /usr/local/lib/helix/runtime || return 1
