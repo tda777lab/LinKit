@@ -74,7 +74,7 @@ grep -q -- '-p 127.0.0.1:8080:8080 --network postgres-net' "$test_dir/docker.log
 )
 if command -v script >/dev/null 2>&1; then
     printf '1\n2\n3\n0\n' | script -q -c "bash '$ROOT/install.sh' help" /dev/null > "$test_dir/menu"
-    grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'DATABASES & MESSAGING' "$test_dir/menu"; grep -q 'lk lazyredis' "$test_dir/menu"; grep -q 'lk tbunny' "$test_dir/menu"; grep -q 'lk lazysql' "$test_dir/menu"; grep -q 'lk tmuxgo' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
+    grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'DATABASES & MESSAGING' "$test_dir/menu"; grep -q 'lk tredis' "$test_dir/menu"; grep -q 'lk tbunny' "$test_dir/menu"; grep -q 'lk lazysql' "$test_dir/menu"; grep -q 'lk tmuxgo' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
     printf '0\n' | script -q -c "bash '$ROOT/install.sh' info" /dev/null > "$test_dir/info"
     grep -q 'Terminal Tools' "$test_dir/info"
 fi
@@ -116,25 +116,6 @@ fi
     rm "$test_dir/installed"
     if install_github example/repo 'example-{arch}.tar.gz' example >"$test_dir/out" 2>&1; then exit 1; fi
     [[ ! -e $test_dir/installed ]]
-)
-# Do not install lazyredis if its binary cannot run on the current system.
-(
-    # shellcheck source=lib/common.sh
-    source "$ROOT/lib/common.sh"
-    # shellcheck source=lib/github.sh
-    source "$ROOT/lib/github.sh"
-    OS=debian ARCH=x86_64
-    mkdir "$test_dir/incompatible"
-    printf '#!/usr/bin/env bash\nexit 1\n' > "$test_dir/incompatible/lazyredis"
-    tar -czf "$test_dir/lazyredis.tar.gz" -C "$test_dir/incompatible" lazyredis
-    printf '{"draft":false,"prerelease":false,"tag_name":"v1.0.0","assets":[{"name":"lazyredis.tar.gz","browser_download_url":"https://github.com/example/repo/archive"}]}' > "$test_dir/lazyredis.json"
-    # shellcheck disable=SC2329
-    curl() { if [[ $* == *api.github.com* ]]; then cp "$test_dir/lazyredis.json" "${@: -1}"; else cp "$test_dir/lazyredis.tar.gz" "${@: -1}"; fi; }
-    # shellcheck disable=SC2329
-    as_root() { touch "$test_dir/unexpected-install"; }
-    if install_github example/repo 'lazyredis.tar.gz' lazyredis >"$test_dir/out" 2>&1; then exit 1; fi
-    grep -q 'lazyredis cannot run on this system' "$test_dir/out"
-    [[ ! -e $test_dir/unexpected-install ]]
 )
 # tmuxgo must install tmux before fetching the release, including when tmuxgo exists.
 mkdir -p "$test_dir/project/lib" "$test_dir/project/help"

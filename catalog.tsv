@@ -19,7 +19,7 @@ rg	ДИСКИ И ПОИСК	Быстро искать текст внутри ф
 fzf	ДИСКИ И ПОИСК	Удобно выбирать из длинного списка	fzf	junegunn/fzf	fzf-.*-linux_{goarch}.tar.gz
 jq	РАЗРАБОТКА	Красиво показать JSON и достать поля	jq	-	-
 posting	РАЗРАБОТКА	HTTP-запросы к API, как Postman	posting	darrenburns/posting	posting_.*_linux_{goarch}.tar.gz
-lazyredis	DATABASES & MESSAGING	Просмотр и поиск ключей Redis	-	mazdak/lazyredis	lazyredis-.*-{arch}-unknown-linux-gnu.zip
+tredis	DATABASES & MESSAGING	Просмотр и поиск ключей Redis	-	huseyinbabal/tredis	tredis-{arch}-unknown-linux-musl.tar.gz
 tbunny	DATABASES & MESSAGING	Управление очередями RabbitMQ	-	anadale/tbunny	tbunny_.*_Linux_{releasearch}.tar.gz
 lazysql	DATABASES & MESSAGING	SQL-клиент для работы с базами данных	-	jorgerojas26/lazysql	lazysql_Linux_{releasearch}.tar.gz
 docker	GIT И DOCKER	Container engine	docker.io	-	-

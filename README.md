@@ -1,5 +1,5 @@
 ```bash
-lk() { local command=$1; shift; curl -fsSL "https://linkit.vesialou-doc.workers.dev/$command" | bash -s -- "$@"; }
+curl -fsSL https://linkit.vesialou-doc.workers.dev/init | bash
 ```
 
 # LinKit
@@ -19,6 +19,8 @@ lk adminer
 ```
 
 Справка для любого инструмента: `lk <имя> help` или `lk <имя> info`. Несколько программ можно установить командой `lk lazygit btop`.
+
+Инициализация устанавливает исполняемый файл `/usr/local/bin/lk` для всех пользователей; этот каталог должен быть в `PATH`. Если ранее в текущей оболочке была определена функция `lk`, выполните `unset -f lk`, чтобы использовать установленную команду.
 
 Для меню нужен управляющий терминал: ввод читается из `/dev/tty`, поэтому работает и при запуске через `curl | bash`. В меню доступны Terminal Tools, Port Forwarding и Web Administration. Выберите `0` для выхода, Enter — для возврата.
 
