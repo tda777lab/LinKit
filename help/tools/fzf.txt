@@ -1,0 +1,6 @@
+fzf
+find . -type f | fzf — выбрать файл из списка.
+Введите часть имени; Ctrl+J/Ctrl+K — перемещение; Enter — выбрать.
+Esc или Ctrl+C — отменить.
+
+Документация: https://github.com/junegunn/fzf

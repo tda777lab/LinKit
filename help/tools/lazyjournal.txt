@@ -1,0 +1,6 @@
+lazyjournal
+lazyjournal — открыть журналы systemd и других источников.
+Выберите источник и используйте фильтр, чтобы найти нужные записи.
+Tab — переключить область; Ctrl+P — фильтр приоритета; Ctrl+C — выйти.
+
+Документация: https://github.com/Lifailon/lazyjournal/wiki

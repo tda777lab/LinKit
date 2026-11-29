@@ -1,0 +1,6 @@
+tmux
+tmux new -s work — создать сессию; tmux attach -t work — вернуться к ней.
+Префикс Ctrl+B, затем c — новое окно; n/p — следующее/предыдущее.
+Ctrl+B, затем d — отсоединиться; exit в последней оболочке завершает сессию.
+
+Документация: https://github.com/tmux/tmux/wiki/Getting-Started

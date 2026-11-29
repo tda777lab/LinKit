@@ -1,0 +1,6 @@
+termide
+termide
+Alt+M — меню; Alt+F — файловая панель; Alt+E — редактор.
+Alt+стрелки — переход между панелями; Ctrl+S — сохранить; Alt+Q — выйти.
+
+Документация: https://github.com/termide/termide

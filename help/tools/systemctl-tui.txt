@@ -1,0 +1,7 @@
+systemctl-tui
+systemctl-tui — открыть службы systemd и их журналы.
+Стрелки — выбрать службу; Enter — открыть действия; в меню r — перезапустить службу.
+q или Ctrl+Q — выйти.
+Для изменения состояния службы могут потребоваться права администратора.
+
+Документация: https://github.com/rgwood/systemctl-tui/blob/master/crates/systemctl-tui/src/components/home.rs

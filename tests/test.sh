@@ -8,6 +8,13 @@ for name in lazygit btop git; do
 done
 export PATH="$test_dir/bin:$PATH"
 awk -F '\t' 'NF != 6 || seen[$1]++ { exit 1 }' "$ROOT/catalog.tsv"
+while IFS=$'\t' read -r name _; do
+    bash "$ROOT/install.sh" "$name" help > "$test_dir/help"
+    bash "$ROOT/install.sh" "$name" info > "$test_dir/info"
+    cmp "$test_dir/help" "$test_dir/info"
+    [[ -s $test_dir/help ]]
+done < "$ROOT/catalog.tsv"
+if bash "$ROOT/install.sh" '../bad' help >"$test_dir/out" 2>&1; then echo 'Invalid help name accepted' >&2; exit 1; fi
 output=$(bash "$ROOT/install.sh" --profile developer lazygit)
 [[ $output == *'SKIP lazygit'* && $output == *'SKIP btop'* ]]
 [[ $(printf '%s\n' "$output" | grep -c '^  SKIP lazygit$') == 1 ]]
@@ -67,7 +74,7 @@ grep -q -- '-p 127.0.0.1:8080:8080 --network postgres-net' "$test_dir/docker.log
 )
 if command -v script >/dev/null 2>&1; then
     printf '1\n2\n3\n0\n' | script -q -c "bash '$ROOT/install.sh' help" /dev/null > "$test_dir/menu"
-    grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
+    grep -q 'Terminal Tools' "$test_dir/menu"; grep -q 'lk tmuxgo' "$test_dir/menu"; grep -q 'Port Forwarding' "$test_dir/menu"; grep -q 'Web Administration' "$test_dir/menu"
     printf '0\n' | script -q -c "bash '$ROOT/install.sh' info" /dev/null > "$test_dir/info"
     grep -q 'Terminal Tools' "$test_dir/info"
 fi
@@ -110,4 +117,28 @@ fi
     if install_github example/repo 'example-{arch}.tar.gz' example >"$test_dir/out" 2>&1; then exit 1; fi
     [[ ! -e $test_dir/installed ]]
 )
+# tmuxgo must install tmux before fetching the release, including when tmuxgo exists.
+mkdir -p "$test_dir/project/lib" "$test_dir/project/help"
+cp "$ROOT/install.sh" "$ROOT/catalog.tsv" "$test_dir/project/"
+cp "$ROOT/lib/common.sh" "$test_dir/project/lib/common.sh"
+cat >> "$test_dir/project/lib/common.sh" <<'MOCK'
+init_system() { OS=debian; ARCH=x86_64; }
+command() { if [[ $1 == -v && ${2:-} == tmux ]]; then return 1; fi; builtin command "$@"; }
+ensure_command() { printf '%s\n' "$1" >> "$TEST_LOG"; return "${TEST_DEP_FAIL:-0}"; }
+MOCK
+cat > "$test_dir/project/lib/github.sh" <<'MOCK'
+install_github() { printf 'release %s %s %s\n' "$@" >> "$TEST_LOG"; touch "$TEST_BIN/$3"; chmod +x "$TEST_BIN/$3"; }
+MOCK
+export TEST_LOG="$test_dir/tmuxgo.log" TEST_BIN="$test_dir/bin"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$TEST_BIN/tmuxgo"; chmod +x "$TEST_BIN/tmuxgo"
+bash "$test_dir/project/install.sh" tmuxgo > "$test_dir/out"
+grep -qx tmux "$TEST_LOG"
+if grep -q '^release ' "$TEST_LOG"; then echo 'Installed tmuxgo was downloaded again' >&2; exit 1; fi
+rm "$TEST_BIN/tmuxgo"; : > "$TEST_LOG"
+bash "$test_dir/project/install.sh" tmuxgo > "$test_dir/out"
+grep -Fxq 'release amphiscope/tmuxgo tmuxgo_.*_linux_{goarch}.tar.gz tmuxgo' "$TEST_LOG"
+[[ $(head -n 1 "$TEST_LOG") == tmux ]]
+: > "$TEST_LOG"; export TEST_DEP_FAIL=1
+if bash "$test_dir/project/install.sh" tmuxgo > "$test_dir/out" 2>&1; then echo 'Missing tmux dependency accepted' >&2; exit 1; fi
+if grep -q '^release ' "$TEST_LOG"; then echo 'Downloaded after tmux failure' >&2; exit 1; fi
 echo 'Tests passed'

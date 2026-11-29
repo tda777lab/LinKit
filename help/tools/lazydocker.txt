@@ -1,0 +1,6 @@
+lazydocker
+lazydocker — открыть список контейнеров и образов.
+Стрелки — выбрать элемент; 3 — панель контейнеров; [ и ] — вкладки.
+m — показать логи, r — перезапустить выбранный контейнер; q — выйти.
+
+Документация: https://github.com/jesseduffield/lazydocker/blob/master/docs/keybindings/Keybindings_en.md

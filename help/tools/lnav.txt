@@ -1,0 +1,6 @@
+lnav
+lnav /var/log/syslog — открыть журнал.
+/текст и Enter — поиск; n — следующее совпадение.
+Tab — панель фильтров; q — вернуться или выйти.
+
+Документация: https://docs.lnav.org/en/latest/hotkeys.html

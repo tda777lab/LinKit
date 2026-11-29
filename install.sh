@@ -11,6 +11,14 @@ if [[ $1 == help || $1 == info ]]; then
     (($# == 1)) || { error 'Help accepts no arguments.'; exit 2; }
     exec bash "$ROOT/lib/menu.sh"
 fi
+show_tool_help() { cat "$ROOT/help/tools/$1.txt" || { error "Help unavailable for $1"; return 1; }; }
+if (($# == 2)) && [[ $2 == help || $2 == info ]]; then
+    if [[ ! $1 =~ ^[a-z0-9-]+$ ]] || ! awk -F '\t' -v n="$1" '$1 == n { found=1 } END { exit !found }' "$ROOT/catalog.tsv"; then
+        error "Unknown package: $1"; exit 2
+    fi
+    show_tool_help "$1"
+    exit $?
+fi
 requested=()
 while (($#)); do
     case $1 in
@@ -50,10 +58,12 @@ for package in "${requested[@]}"; do
         installed=0
         if command -v "$package" >/dev/null 2>&1 || { [[ $package == bat ]] && command -v batcat >/dev/null 2>&1; }; then installed=1; fi
         if [[ $package == lazygit ]] && ! command -v git >/dev/null 2>&1; then installed=0; fi
+        if [[ $package == tmuxgo ]] && ! command -v tmux >/dev/null 2>&1; then installed=0; fi
         if ((installed)); then result=skip
         elif (
             if [[ $package == lazygit ]]; then ensure_command git || exit 1; command -v lazygit >/dev/null 2>&1 && exit 0; fi
-            if package_available "$system_package"; then install_system_package "$system_package" || exit 1
+            if [[ $package == tmuxgo ]]; then ensure_command tmux || exit 1; command -v tmuxgo >/dev/null 2>&1 && exit 0; fi
+            if [[ $system_package != - ]] && package_available "$system_package"; then install_system_package "$system_package" || exit 1
             elif [[ $repo != - ]]; then install_github "$repo" "$pattern" "$package" || exit 1
             else error "Package $package is unavailable in system repositories."; exit 1; fi
             if ! command -v "$package" >/dev/null 2>&1 && ! { [[ $package == bat ]] && command -v batcat >/dev/null 2>&1; }; then

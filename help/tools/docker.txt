@@ -1,0 +1,6 @@
+docker
+docker ps — работающие контейнеры; docker ps -a — все контейнеры.
+docker logs -f ИМЯ — следить за журналом (Ctrl+C — остановить просмотр).
+docker exec -it ИМЯ sh — открыть оболочку; exit — выйти из неё.
+
+Документация: https://docs.docker.com/reference/cli/docker/

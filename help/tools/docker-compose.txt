@@ -1,0 +1,6 @@
+docker-compose
+В каталоге compose.yaml: docker compose up -d — запустить службы.
+docker compose ps — состояние; docker compose logs -f — журналы (Ctrl+C — остановить просмотр).
+docker compose down — остановить и удалить контейнеры и сеть проекта.
+
+Документация: https://docs.docker.com/compose/gettingstarted/

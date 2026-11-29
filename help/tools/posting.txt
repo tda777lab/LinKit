@@ -1,0 +1,6 @@
+posting
+posting — открыть HTTP-клиент.
+Ctrl+L — адрес; Ctrl+T — метод; Ctrl+J — отправить запрос.
+Ctrl+O — переход между областями; Ctrl+S — сохранить; Ctrl+C — выйти.
+
+Документация: https://posting.sh/guide/

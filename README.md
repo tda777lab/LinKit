@@ -1,5 +1,5 @@
 ```bash
-lk() { curl -fsSL "https://linkit.vesialou-doc.workers.dev/$1" | bash; }
+lk() { local command=$1; shift; curl -fsSL "https://linkit.vesialou-doc.workers.dev/$command" | bash -s -- "$@"; }
 ```
 
 # LinKit
@@ -10,11 +10,15 @@ lk() { curl -fsSL "https://linkit.vesialou-doc.workers.dev/$1" | bash; }
 
 ```bash
 lk help       # то же меню: lk info
+lk tmuxgo
+lk tmuxgo help  # то же, что lk tmuxgo info
 lk lazygit
 lk lazydocker
 lk docker
 lk adminer
 ```
+
+Справка для любого инструмента: `lk <имя> help` или `lk <имя> info`. Несколько программ можно установить командой `lk lazygit btop`.
 
 Для меню нужен управляющий терминал: ввод читается из `/dev/tty`, поэтому работает и при запуске через `curl | bash`. В меню доступны Terminal Tools, Port Forwarding и Web Administration. Выберите `0` для выхода, Enter — для возврата.
 

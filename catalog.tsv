@@ -8,6 +8,7 @@ lazygit	GIT И DOCKER	Git через меню, без длинных коман�
 lazydocker	GIT И DOCKER	Docker: контейнеры, статус и логи	lazydocker	jesseduffield/lazydocker	lazydocker_.*_Linux_{releasearch}.tar.gz
 btop	СЕРВЕР И ЛОГИ	Процессор, память и нагрузка в цвете	btop	aristocratos/btop	btop-{arch}-unknown-linux-musl.tar.gz
 tmux	СЕРВЕР И ЛОГИ	SSH отвалился, а сессия осталась	tmux	-	-
+tmuxgo	СЕРВЕР И ЛОГИ	Управление сессиями и окнами tmux	-	amphiscope/tmuxgo	tmuxgo_.*_linux_{goarch}.tar.gz
 systemctl-tui	СЕРВЕР И ЛОГИ	Запускать и перезапускать Linux-службы	systemctl-tui	rgwood/systemctl-tui	systemctl-tui-{arch}-unknown-linux-musl.tar.gz
 lazyjournal	СЕРВЕР И ЛОГИ	Системные логи через удобное меню	lazyjournal	Lifailon/lazyjournal	lazyjournal-.*-linux-{goarch}
 lnav	СЕРВЕР И ЛОГИ	Искать ошибки в логах	lnav	tstack/lnav	lnav-.*-linux-musl-{releasearch}.zip
