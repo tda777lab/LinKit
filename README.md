@@ -1,30 +1,30 @@
+# LinKit
+
+A personal toolkit for Linux software installation and system administration. Supports Ubuntu, Debian, and Amazon Linux 2023 on x86-64 and ARM64.
+
+## Quick start
+
 ```bash
 curl -fsSL https://linkit.vesialou-doc.workers.dev/init | bash
 ```
 
-# LinKit
-
-Персональный инструмент для установки программ и администрирования Linux. Поддерживаются Ubuntu, Debian и Amazon Linux 2023 на x86-64 и ARM64.
-
-## Быстрый запуск
-
 ```bash
-lk help       # то же меню: lk info
+lk help        # same menu as lk info
 lk tmuxgo
-lk tmuxgo help  # то же, что lk tmuxgo info
+lk tmuxgo help # same as lk tmuxgo info
 lk lazygit
 lk lazydocker
 lk docker
 lk adminer
 ```
 
-Справка для любого инструмента: `lk <имя> help` или `lk <имя> info`. Несколько программ можно установить командой `lk lazygit btop`.
+To view help for any tool, use `lk <name> help` or `lk <name> info`. Multiple applications can be installed with a single command, such as `lk lazygit btop`.
 
-Инициализация устанавливает исполняемый файл `/usr/local/bin/lk` для всех пользователей; этот каталог должен быть в `PATH`. Если ранее в текущей оболочке была определена функция `lk`, выполните `unset -f lk`, чтобы использовать установленную команду.
+Initialization installs the `/usr/local/bin/lk` executable for all users. This directory must be in `PATH`. If an `lk` function was previously defined in the current shell, run `unset -f lk` to use the installed command instead.
 
-Для меню нужен управляющий терминал: ввод читается из `/dev/tty`, поэтому работает и при запуске через `curl | bash`. В меню доступны Terminal Tools, Port Forwarding и Web Administration. Выберите `0` для выхода, Enter — для возврата.
+The interactive menu requires a controlling terminal. Input is read from `/dev/tty`, so the menu also works when launched through `curl | bash`. Menu categories include Terminal Tools, Port Forwarding, and Web Administration. Select `0` to exit or press Enter to go back.
 
-Из локальной копии можно установить несколько программ или использовать профили:
+From a local copy, install multiple applications or use predefined profiles:
 
 ```bash
 bash install.sh lazygit docker
@@ -32,26 +32,26 @@ bash install.sh --profile developer
 bash install.sh --profile all
 ```
 
-Профиль `developer` включает LazyGit и Btop; `all` — все инструменты из каталога. Профили можно совмещать с именами программ. Повторный запуск пропускает установленное ПО; ошибки отдельных установок не останавливают остальные. Обновление установленной программы выполняется вручную средствами её источника.
+The `developer` profile includes LazyGit and Btop; `all` includes every tool in the catalog. Profiles can be combined with individual tool names. Re-running the installer skips already installed software, and individual installation failures do not stop the remaining installations. Installed applications are updated manually using their original distribution mechanisms.
 
-Установщик использует системный пакет, если он доступен, иначе — последний стабильный GitHub Release. При отсутствии стабильного релиза или подходящего бинарного файла выводится ошибка. API GitHub может ограничивать число запросов. Для Posting стабильный релиз может не содержать самостоятельных Linux-бинарников; в этом случае установка сообщит об ошибке. Для релизов проверяются контрольные суммы, предоставленные GitHub или файлом сумм релиза; если источник их не предоставляет, выводится предупреждение. Это проверяет целостность загрузки, но не защищает от компрометации источника.
+The installer prefers a system package when available and otherwise uses the latest stable GitHub release. If no stable release or suitable binary is available, installation reports an error. The GitHub API may apply rate limits. Posting's stable release may not include standalone Linux binaries, in which case installation reports an error. Release downloads are verified against checksums supplied by GitHub or the release checksum file. A warning is displayed if the source provides no checksums. This verifies download integrity but does not protect against a compromised upstream source.
 
-Для запуска нужны Bash, curl, стандартные системные утилиты и права root или sudo. При необходимости LinKit устанавливает недостающие зависимости через APT или DNF; для GitHub API используется `jq`. Бинарные релизы устанавливаются в `/usr/local`, который должен быть в `PATH`. Docker запускается через systemd, если он доступен.
+LinKit requires Bash, curl, standard system utilities, and root or sudo privileges. Where necessary, it installs missing dependencies through APT or DNF; `jq` is used for the GitHub API. Release binaries are installed under `/usr/local`, and the corresponding executable directory must be in `PATH`. Docker is started through systemd when available.
 
-Adminer доступен только на `127.0.0.1:8080`. Чтобы подключить его к существующей сети PostgreSQL, задайте `LINKIT_ADMINER_NETWORK` перед запуском. Существующий контейнер и его настройки сохраняются; сеть должна существовать заранее.
+Adminer is accessible only at `127.0.0.1:8080`. To connect it to an existing PostgreSQL network, set `LINKIT_ADMINER_NETWORK` before launching it. Any existing container and its settings are preserved. The network must already exist.
 
-## Каталог и публикация
+## Catalog and releases
 
-`catalog.tsv` — единый каталог меню и установщиков: имя, категория, описание, имя системного пакета, GitHub-репозиторий и шаблон файла релиза. `-` обозначает отсутствие источника. Установщики в `packages/` оставлены для Docker, Docker Compose и Adminer, которым нужна особая логика. Профили в `profiles/` содержат имена программ или `@catalog`.
+`catalog.tsv` is the shared source for the menu and installers. It defines each tool's name, category, description, system package, GitHub repository, and release asset pattern. A dash (`-`) indicates that a source is not available. The installers in `packages/` handle Docker, Docker Compose, and Adminer, which require custom installation logic. Profiles in `profiles/` contain tool names or `@catalog`.
 
-При создании тега `vX.Y.Z` GitHub Actions собирает архив без архивов из репозитория и публикует его, SHA-256 и `bootstrap.sh`. Worker в `worker/` передаёт любую корректную команду опубликованному bootstrap; менять маршруты или конфигурацию версии для новых инструментов не нужно. Для другого репозитория настройте `GITHUB_REPOSITORY` в `worker/wrangler.toml`. Изменения Worker развёртываются отдельно. Bootstrap загружает последний стабильный релиз и проверяет архив по опубликованной рядом сумме.
+When a `vX.Y.Z` tag is created, GitHub Actions builds an archive that excludes archive files already in the repository and publishes it together with its SHA-256 checksum and `bootstrap.sh`. The Worker in `worker/` forwards any valid command to the published bootstrap script; new tools do not require changes to the routing or version configuration. To use a different repository, configure `GITHUB_REPOSITORY` in `worker/wrangler.toml`. Worker changes are deployed separately. The bootstrap script downloads the latest stable release and verifies the archive against the published checksum.
 
-## Проверка
+## Testing
 
 ```bash
 shellcheck install.sh bootstrap.sh lib/*.sh packages/*.sh tests/*.sh
 bash tests/test.sh
-node tests/worker.mjs  # только для проверки Worker, не требуется пользователям LinKit
+node tests/worker.mjs  # Worker tests only; not required for LinKit users
 ```
 
-Коды выхода установщика: `0` — успех, `1` — ошибка окружения или установки, `2` — ошибка аргументов.
+Installer exit codes: `0` — success, `1` — environment or installation error, `2` — invalid arguments.
